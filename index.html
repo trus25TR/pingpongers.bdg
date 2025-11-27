@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DATA PINGPONGERS BANDUNG & SEKITARNYA</title> <style>
+        /* --- General Styling --- */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 1000px; 
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        /* --- Form Login Styling --- */
+        #loginForm {
+            max-width: 400px;
+            margin: 30px auto;
+            padding: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            text-align: center;
+        }
+        #loginForm input[type="text"], #loginForm input[type="password"] {
+            width: 95%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box; 
+        }
+        #loginForm button {
+            width: 100%;
+            background-color: #3498db;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+        #loginForm button:hover {
+            opacity: 0.9;
+        }
+
+        /* --- Admin Section (Input & Table) --- */
+        #adminSection {
+            display: none; /* Sembunyikan secara default */
+        }
+        #anggotaForm {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; 
+        }
+        button.action-btn {
+            grid-column: 1 / span 2; 
+            padding: 10px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #saveButton {
+            background-color: #28a745; 
+            display: none; 
+        }
+        .action-button {
+            padding: 5px 10px;
+            margin-right: 5px;
+            cursor: pointer;
+            border: none;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+        .edit-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>DATA PINGPONGERS BANDUNG & SEKITARNYA</h1>
+
+    <form id="loginForm">
+        <h2>Login Admin</h2>
+        <input type="text" id="username" placeholder="Username" required>
+        <input type="password" id="password" placeholder="Password" required>
+        <button type="submit">Login</button>
+    </form>
+
+    <div id="adminSection">
+        <hr>
+        <h2>Area Input Data</h2>
+
+        <form id="anggotaForm">
+            <input type="hidden" id="editIndex"> 
+
+            <div>
+                <label for="nama">Nama:</label>
+                <input type="text" id="nama" required>
+            </div>
+            <div>
+                <label for="usia">Usia:</label>
+                <input type="number" id="usia" required min="10">
+            </div>
+            
+            <div> 
+                <label for="alamat">Alamat:</label>
+                <input type="text" id="alamat" required>
+            </div>
+            
+            <div> 
+                <label for="ptm">Asal PTM:</label>
+                <input type="text" id="ptm" required>
+            </div>
+
+            <div style="grid-column: 1 / span 2;">
+                <label for="divisi">Divisi:</label>
+                <select id="divisi" required>
+                    <option value="">Pilih Divisi</option>
+                    <option value="DIV 8">DIV 8</option>
+                    <option value="DIV 9">DIV 9</option>
+                    <option value="DIV 10">DIV 10</option>
+                    <option value="DIV 11">DIV 11</option>
+                    <option value="DIV 12">DIV 12</option>
+                    <option value="DIV 13">DIV 13</option>
+                </select>
+            </div>
+
+            <button type="submit" id="addButton" class="action-btn">Tambah Anggota</button>
+            <button type="button" id="saveButton" class="action-btn" style="display:none;">Simpan Perubahan</button>
+        </form>
+        
+        <hr>
+
+        <h2>Daftar Anggota</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>No.</th>
+                    <th>Nama</th>
+                    <th>Usia</th>
+                    <th>Alamat</th>
+                    <th>Asal PTM</th>
+                    <th>Divisi</th>
+                    <th>Aksi</th> 
+                </tr>
+            </thead>
+            <tbody id="anggotaTableBody">
+                </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // --- KREDENSIAL HARDCODE (Username: trus, Password: trus25) ---
+    const ADMIN_USERNAME = 'trus'; 
+    const ADMIN_PASSWORD = 'trus25'; 
+    
+    // --- KEYS LOCAL STORAGE DATA ANGGOTA ---
+    const PTM_STORAGE_KEY = 'ptmAnggotaData'; 
+    let anggotaData = []; 
+
+    // --- FUNGSI LOGIN ---
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+
+        const usernameInput = document.getElementById('username').value;
+        const passwordInput = document.getElementById('password').value;
+
+        if (usernameInput === ADMIN_USERNAME && passwordInput === ADMIN_PASSWORD) {
+            alert('Login Berhasil! Selamat datang, Admin.');
+            
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('adminSection').style.display = 'block';
+            
+            loadAnggotaData();
+        } else {
+            alert('Username atau Password salah. Silakan coba lagi.');
+        }
+    });
+
+
+    // --- FUNGSI LOCAL STORAGE & TABLE RENDER (PTM Data) ---
+
+    function loadAnggotaData() {
+        const data = localStorage.getItem(PTM_STORAGE_KEY);
+        if (data) {
+            anggotaData = JSON.parse(data);
+            renderTable();
+        }
+    }
+
+    function saveAnggotaData() {
+        localStorage.setItem(PTM_STORAGE_KEY, JSON.stringify(anggotaData));
+    }
+
+    function renderTable() {
+        const tableBody = document.getElementById('anggotaTableBody');
+        tableBody.innerHTML = ''; 
+
+        anggotaData.forEach((anggota, index) => {
+            const newRow = tableBody.insertRow();
+            
+            newRow.insertCell().textContent = index + 1; 
+            newRow.insertCell().textContent = anggota.nama;
+            newRow.insertCell().textContent = anggota.usia + " tahun";
+            newRow.insertCell().textContent = anggota.alamat;
+            newRow.insertCell().textContent = anggota.ptm;
+            newRow.insertCell().textContent = anggota.divisi;
+
+            const actionCell = newRow.insertCell();
+            const editButton = document.createElement('button');
+            editButton.textContent = 'Edit';
+            editButton.className = 'action-button edit-btn';
+            editButton.onclick = () => editAnggota(index);
+            actionCell.appendChild(editButton);
+        });
+    }
+
+    // --- Fungsionalitas EDIT ---
+    function editAnggota(index) {
+        const anggota = anggotaData[index];
+
+        document.getElementById('nama').value = anggota.nama;
+        document.getElementById('usia').value = anggota.usia;
+        document.getElementById('alamat').value = anggota.alamat;
+        document.getElementById('ptm').value = anggota.ptm;
+        document.getElementById('divisi').value = anggota.divisi;
+        
+        document.getElementById('editIndex').value = index;
+
+        document.getElementById('addButton').style.display = 'none';
+        document.getElementById('saveButton').style.display = 'block';
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Fungsionalitas TAMBAH / SUBMIT BARU / SIMPAN PERUBAHAN ---
+    document.getElementById('anggotaForm').addEventListener('submit', function(e) {
+        e.preventDefault(); 
+        
+        const nama = document.getElementById('nama').value;
+        const usia = document.getElementById('usia').value;
+        const alamat = document.getElementById('alamat').value;
+        const ptm = document.getElementById('ptm').value;
+        const divisi = document.getElementById('divisi').value; 
+
+        const newAnggota = { nama, usia, alamat, ptm, divisi };
+        const indexToEdit = document.getElementById('editIndex').value;
+
+        if (indexToEdit !== "") {
+            // Mode Edit
+            anggotaData[indexToEdit] = newAnggota;
+        } else {
+            // Mode Tambah Baru
+            anggotaData.push(newAnggota);
+        }
+
+        saveAnggotaData();
+        renderTable(); 
+
+        document.getElementById('anggotaForm').reset();
+        document.getElementById('editIndex').value = '';
+        document.getElementById('addButton').style.display = 'block';
+        document.getElementById('saveButton').style.display = 'none';
+        document.getElementById('nama').focus();
+    });
+
+    // Fungsionalitas Simpan Perubahan (klik tombol Simpan)
+    document.getElementById('saveButton').addEventListener('click', function() {
+        document.getElementById('anggotaForm').dispatchEvent(new Event('submit'));
+    });
+
+</script>
+
+</body>
+</html>
